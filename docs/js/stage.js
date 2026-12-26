@@ -8,14 +8,13 @@ const loadCat = code => getJson(`data/stages/${code}.json`);
 
 // 맵 번호 앞자리 → 분류 코드 (build_stages.py CATEGORIES 와 같다)
 const PREFIX = { 3: "MS", 20: "Z", 21: "Z", 22: "Z", 23: "Z", 0: "N", 13: "NA", 34: "ND", 1: "S", 2: "C", 24: "A", 27: "CA", 25: "H", 31: "Q", 4: "RE", 14: "B",
-                 7: "V", 36: "SR", 37: "G", 30: "DM", 33: "L", 6: "T", 11: "R", 12: "M" };
+                 7: "V", 36: "SR", 37: "G", 30: "DM", 33: "L", 6: "T", 11: "R", 12: "M", 39: "PR" };
 const codeOf = mid => PREFIX[Math.floor(mid / 1000)];
 // 900초(27000F) 이상 기다렸다 나오는 적 (간판 아가씨 등 시간 끌기 방지용): 출현 적 표엔 남기고
 // 사거리 비교·아웃레인지·가장 긴 적 사거리·속성 대응 계산에서는 뺀다
 const LATE_F = 27000;
 const failed = (root, what) => { root.innerHTML = `<div class="empty">${what} 데이터를 불러오지 못했어요. 새로고침해 주세요.</div>`; };
-// 냥코DB(일본판) 스테이지 주소: s{맵번호÷1000 (2자리)}{맵번호%1000 (3자리)}-{스테이지+1 (2자리)}.
-// 좀비 습격은 메인 스토리 번호 + z (미래편 1장 = 03003z). 세계편·세계편 좀비는 한국판 전용 지도라 없다.
+// 냥코DB(일본판) 스테이지 주소: {맵번호÷1000}/{맵번호%1000}/{스테이지+1} (3자리씩, 2026-12 냥코DB 개편 뒤 형식). 세계편·세계편 좀비는 한국판 전용 지도라 없다.
 // 개다래·엑스트라와 아래 맵들은 2026-11-03 냥코DB 스테이지 목록에 없던 것 (한국판 전용·옛 버전)
 const NO_DB = new Set([1037, 1071, 1139, 1144, 1224, 1225, 1267, 1293, 1310, 1311, 2079, 2105, 2130, 2131, 2212, 2213, 2214, 2215,
   24068, 27006, 27016, 25000, 25036, 25037, 25038, 25039, 25040, 25041, 25042, 25043, 25044, 25045, 25046, 25047, 25048, 25049,
@@ -23,9 +22,8 @@ const NO_DB = new Set([1037, 1071, 1139, 1144, 1224, 1225, 1267, 1293, 1310, 131
 function dbStageUrl(mid, si) {
   const code = codeOf(mid);
   if (NO_DB.has(mid) || code === "B" || code === "RE") return null;
-  const map = code === "Z" ? `03${String(3 + (Math.floor(mid / 1000) - 21) * 3 + mid % 1000).padStart(3, "0")}z`
-    : String(Math.floor(mid / 1000)).padStart(2, "0") + String(mid % 1000).padStart(3, "0");
-  return `https://battlecats-db.com/stage/s${map}-${String(si + 1).padStart(2, "0")}.html`;
+  const path = [Math.floor(mid / 1000), mid % 1000, si + 1].map(n => String(n).padStart(3, "0")).join("/");
+  return `https://battlecats-db.com/stage/${path}.html`;
 }
 const itemName = (idx, id) => idx.items[id] ?? GD.items?.[id] ?? `아이템 ${id}`;
 const costText = (idx, e, mid) => entryCost(e, mid, id => itemName(idx, id));

@@ -2,7 +2,7 @@
 
 bcsfe 서버에 새 버전 데이터가 아직 없을 때 쓴다. bcsfe는 bcsfe_data/game_data/kr/<버전>/ 에
 DataLocal/·resLocal/ 과 빈 "downloaded" 파일이 있으면 그 버전을 그대로 쓴다 (build_gamedata 등 game_data_dir).
-사용: python tools/extract_vhdx.py --with-packs → python tools/unpack_gamedata.py --version 15.7.0
+사용: python tools/extract_vhdx.py --with-packs → python tools/unpack_gamedata.py --version 16.0.1
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def unpad(data: bytes) -> bytes:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--version", required=True, help="게임 버전 (예: 15.7.0)")
+    ap.add_argument("--version", required=True, help="게임 버전 (예: 16.0.1)")
     ap.add_argument("--device", default=os.path.join(ROOT, "device"))
     args = ap.parse_args(argv)
     out_root = os.path.join(BCSFE_DIR, "game_data", "kr", args.version)

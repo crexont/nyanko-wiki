@@ -63,6 +63,8 @@ def read(path: str) -> list[str]:
 
 def talent_name(desc: str) -> str:
     m = re.search(r"「([^」]+)」", desc)
+    if m and desc.startswith("냥콤보 스킬"):
+        return f"냥콤보 해방: {m[1].strip()}"
     if m:
         return m[1].strip() + (" 강화" if "강화합니다" in desc.split("<br>")[0] else "")
     m = re.search(r"유효 타겟에 (.+?)(?:을|를) 추가", desc)
@@ -251,6 +253,13 @@ def main(argv: list[str] | None = None) -> None:
         tid, text = line.split("|", 1)
         skill_desc[int(tid)] = text.strip()
 
+    # 본능 73 = 냥콤보 해방: 설명의 "%s" 자리에 냥콤보 이름 (첫 번째 값 = Nyancombo_ko.csv 행 번호)
+    combo_names = [l.split("|")[0].strip() for l in read(os.path.join(R, "Nyancombo_ko.csv"))]
+
+    def skill_text(ability: int, text_id: int, value: int) -> str:
+        desc = skill_desc.get(text_id, "")
+        return desc.replace("%s", combo_names[value]) if ability == 73 else desc
+
     talents: dict[int, list[dict]] = {}
     talent_desc: dict[int, dict[int, str]] = {}
     talent_vals: dict[int, dict[int, list[int]]] = {}
@@ -261,11 +270,11 @@ def main(argv: list[str] | None = None) -> None:
             ability, max_lv, text_id, limit = r[i], r[i + 1], r[i + 10], r[i + 13]
             if not ability:
                 continue
-            desc = skill_desc.get(text_id, "")
+            desc = skill_text(ability, text_id, r[i + 2])
             lst.append({"id": ability, "name": talent_name(desc), "max": max(max_lv, 1),
                         "ultra": limit == 1, "trait": talent_trait(desc)})
         talents[r[0]] = lst
-        talent_desc[r[0]] = {r[i]: skill_desc.get(r[i + 10], "").replace("<br>", " ")
+        talent_desc[r[0]] = {r[i]: skill_text(r[i], r[i + 10], r[i + 2]).replace("<br>", " ")
                              for i in range(2, len(r) - 13, 14) if r[i]}
         # 본능 효과 원본값: [최대 레벨, 최소1, 최대1, 최소2, 최대2, ...] — 레벨별 계산은 사이트에서 (BCU PCoin 방식)
         talent_vals[r[0]] = {r[i]: [r[i + 1], *r[i + 2:i + 10]] for i in range(2, len(r) - 13, 14) if r[i]}

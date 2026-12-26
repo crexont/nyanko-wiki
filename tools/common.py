@@ -9,7 +9,7 @@ ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.di
 # bcsfe는 기본으로 문서\bcsfe 에 설정·로그·게임 데이터를 만든다. 배포한 exe를 쓰는 사람의
 # 문서 폴더를 어지럽히지 않도록 우리 폴더 안으로 옮긴다.
 BCSFE_DIR = os.path.join(ROOT, "bcsfe_data")
-FALLBACK_VERSION = "15.7.0"  # docs/gamedata.js 가 없을 때 (배포 exe)
+FALLBACK_VERSION = "16.0.1"  # docs/gamedata.js 가 없을 때 (배포 exe)
 
 
 def default_version() -> str:

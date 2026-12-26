@@ -2,19 +2,17 @@
 
 블루스택에서 게임을 업데이트하고 한 번 실행한 뒤 완전히 종료하고 실행한다.
   1. extract_vhdx --with-packs   기기에서 세이브·팩 꺼내기
-  2. 세이브에서 게임 버전 읽기
-  3. unpack_gamedata              APK 데이터 팩 → bcsfe 게임 데이터 폴더
-  4. build_gamedata → build_enemies → build_stages → build_gatya_sets → build_np → build_items (이 순서여야 아이콘이 안 지워진다)
-  5. 바뀐 내용 요약 (새 캐릭·진화·본능, 적·스테이지 수)
-사용: python tools/update_gamedata.py [--version 15.7.0]   (--version 을 주면 2를 건너뛴다)
+  2. unpack_gamedata              APK 데이터 팩 → bcsfe 게임 데이터 폴더
+  3. build_gamedata → build_enemies → build_stages → build_gatya_sets → build_np → build_items (이 순서여야 아이콘이 안 지워진다)
+  4. 바뀐 내용 요약 (새 캐릭·진화·본능, 적·스테이지 수)
+사용: python tools/update_gamedata.py --version 16.0.1
+  버전은 게임 화면에 나온 것을 적는다. 세이브에 적힌 버전은 끝자리가 다를 수 있다 (16.0.1 게임의 세이브 = 16.0.0)
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
-
-from bcsfe import core
 
 import build_enemies
 import build_gamedata
@@ -25,16 +23,9 @@ import build_stages
 import check_values
 import extract_vhdx
 import unpack_gamedata
-from common import ROOT, use_local_bcsfe_dir
+from common import ROOT
 
 DOCS = os.path.join(ROOT, "docs")
-
-
-def save_version() -> str:
-    use_local_bcsfe_dir()
-    with open(os.path.join(ROOT, "device", "SAVE_DATA"), "rb") as f:
-        s = core.SaveFile(core.Data(f.read()), core.CountryCode.from_code("kr"))
-    return s.game_version.to_string()
 
 
 def snapshot() -> dict:
@@ -79,14 +70,13 @@ def summary(a: dict, b: dict) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--version", help="게임 버전 (생략하면 꺼낸 세이브에서 읽는다)")
+    ap.add_argument("--version", required=True, help="게임 버전 (예: 16.0.1)")
     ap.add_argument("--skip-extract", action="store_true", help="device/ 에 이미 꺼낸 것을 쓴다")
     args = ap.parse_args(argv)
 
     if not args.skip_extract:
         extract_vhdx.main(["--with-packs"])
-    version = args.version or save_version()
-    print(f"게임 버전 {version}")
+    version = args.version
     before = snapshot()
     unpack_gamedata.main(["--version", version])
     v = ["--version", version]
