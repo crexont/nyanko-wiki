@@ -14,7 +14,7 @@ import { renderItems, renderItem } from "./items.js";
 const main = document.getElementById("page");
 let refresh = null;  // 지금 페이지를 다시 그리는 함수 (내 도감 데이터가 바뀌면 호출)
 
-// 메뉴에 있는 주소. 준비 중인 메뉴는 링크 없이 보여준다.
+// 메뉴에 있는 주소
 const NAV = [
   { href: "#/cats", label: "캐릭터", match: /^#\/cats?\b/ },
   { href: "#/dex", label: "내 도감", match: /^#\/dex/ },
@@ -158,8 +158,7 @@ function route() {
   window.scrollTo(0, 0);
 }
 
-document.getElementById("nav").innerHTML = NAV.map(n =>
-  n.href ? `<a href="${n.href}">${n.label}</a>` : `<span title="준비 중">${n.label}<small>준비 중</small></span>`).join("");
+document.getElementById("nav").innerHTML = NAV.map(n => `<a href="${n.href}">${n.label}</a>`).join("");
 // 밝게·어둡게: 처음엔 기기 설정을 따르고, 누르면 반대로 바꿔서 기억한다
 const themeBtn = document.getElementById("themeBtn");
 const isDark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";

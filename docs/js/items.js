@@ -42,8 +42,8 @@ export function renderItems(root) {
     const ids = Object.keys(d.drops).map(Number);
     const grouped = new Set(GROUPS.flatMap(([, l]) => l));
     const groups = [...GROUPS.map(([t, l]) => [t, l.filter(i => d.drops[i])]), ["이벤트 티켓·기타", ids.filter(i => !grouped.has(i))]];
-    const inv = !!store.data?.inv;
     draw = () => {
+      const inv = !!store.data?.inv;
       const q = ui.q.trim().toLowerCase();
       const html = groups.map(([t, l]) => {
         const shown = l.filter(i => !q || d.names[i].toLowerCase().includes(q));

@@ -1,5 +1,5 @@
 """빌드한 데이터가 손으로 확인한 값과 맞는지 검사한다 (update_gamedata 마지막 단계, 따로 실행해도 됨).
-게임 업데이트로 값이 진짜 바뀌었으면 여기 숫자를 고친다. 캐릭 스탯(cat.js)은 node 가 있으면 check_stats.mjs 로 같이 본다.
+게임 업데이트로 값이 진짜 바뀌었으면 여기 숫자를 고친다. 캐릭 스탯(cat.js)·뽑기 기간(schedule.js)은 node 가 있으면 check_stats.mjs 로 같이 본다.
 
 사용: python tools/check_values.py
 """
@@ -44,9 +44,9 @@ def main() -> None:
     if node:
         r = subprocess.run([node, os.path.join(ROOT, "tools", "check_stats.mjs")], capture_output=True, text=True, encoding="utf-8")
         if r.returncode:
-            bad.append("캐릭 스탯: " + (r.stderr or r.stdout).strip())
+            bad.append("사이트 계산: " + (r.stderr or r.stdout).strip())
     else:
-        print("node 가 없어서 캐릭 스탯 검사(check_stats.mjs)는 건너뜀")
+        print("node 가 없어서 사이트 계산 검사(check_stats.mjs)는 건너뜀")
 
     if bad:
         raise SystemExit("확인한 값과 다름:\n  " + "\n  ".join(bad))

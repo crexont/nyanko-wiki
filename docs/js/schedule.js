@@ -321,20 +321,21 @@ const shortMsg = m => cleanMsg(m).replace(/[☆★【】]|기간 한정/g, " ").
 
 // 각 일정 = { kind, start, end, rules, label·cnt(달력 막대: "label 외 cnt-1"), cats(얻을 수 있는 캐릭), main()(카드 본문), open?, href? }
 const barLabel = r => r.cnt > 1 ? `${r.label} 외 ${r.cnt - 1}` : r.label;
-function gatyaRows(list, sets) {
-  // 같은 세트가 여러 줄(배너 칸)에 나오면 하나로 합치고 기간은 가장 이른 시작 ~ 가장 늦은 끝
-  const by = new Map();
-  for (const e of list) for (const s of e.sets) {
+export function gatyaRows(list, sets) {
+  // 같은 세트가 여러 줄(배너 칸)에 나오면 기간이 겹치거나 이어질 때만 하나로 합친다 (닫혔다 다시 열리면 따로)
+  const by = new Map(), banners = [];  // by: 세트마다 가장 최근 기간
+  for (const e of [...list].sort((a, b) => (a.start || "").localeCompare(b.start || ""))) for (const s of e.sets) {
     if (s.id < 0 || (!s.msg && e.kind !== "rare")) continue;
     const key = `${e.kind}:${s.id}`, cur = by.get(key);
-    if (!cur) by.set(key, { ...e, set: s });
-    else {
-      if (e.start < cur.start) cur.start = e.start;
+    if (cur && (!cur.end || (e.start || "") <= cur.end)) {
       if (!e.end || (cur.end && e.end > cur.end)) cur.end = e.end;
+    } else {
+      const b = { ...e, set: s };
+      by.set(key, b); banners.push(b);
     }
   }
   const builtFor = gameVer(GD.builtFor || GD.version);
-  return [...by.values()].map(e => {
+  return banners.map(e => {
     // 레어 뽑기 세트의 캐릭: 우리 데이터보다 새 버전 이벤트면 세트 내용이 아직 비어 있을 수 있어서 안 보여준다
     // 대표 캐릭(배너 옵션의 CharaID)을 맨 앞에. 콜라보 캐릭은 세트 목록에 없고 대표 캐릭으로만 나오기도 한다
     const ok = e.kind === "rare" && e.minVer <= builtFor;

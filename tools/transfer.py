@@ -29,6 +29,7 @@ BACKUP_DIR = os.path.join(ROOT, "build", "transfer")
 OUT = os.path.join(ROOT, "냥코_세이브.json")
 CODES_TXT = os.path.join(ROOT, "이어하기_코드.txt")
 UA = "Dalvik/2.1.0 (Linux; U; Android 9; SM-G955F Build/N2G48B)"
+RELEASES = "https://github.com/crexont/nyanko-wiki/releases/latest"
 KR = core.CountryCode.from_code("kr")
 
 
@@ -52,7 +53,11 @@ def receive(code: str, pin: str, version: str) -> tuple[bytes, dict]:
 
 def reupload(raw: bytes, password: str) -> tuple[str, str]:
     """원본 바이트를 그대로 올리고 (이어하기 코드, 인증번호)."""
-    s = core.SaveFile(core.Data(raw), KR)
+    try:
+        s = core.SaveFile(core.Data(raw), KR)
+    except Exception as e:  # 게임 업데이트로 세이브 구조가 바뀜: 같은 도구로는 다시 해도 안 된다
+        raise RuntimeError("이 도구가 새 게임 버전의 세이브를 아직 읽지 못해요. 계정은 백업에 그대로 있으니 지우지 말고,\n"
+                           f"새 버전 도구가 나오면 받아서 ({RELEASES}) 그 폴더에서 다시 올려 주세요") from e
     h = core.ServerHandler(s, print=False)
     token = h.get_auth_token_new(password)  # 실패해도 새 계정을 만들지 않는 함수만 쓴다
     if not token:
@@ -155,7 +160,7 @@ def main(argv: list[str] | None = None) -> None:
     try:
         export_save.write(export_save.export(raw, "이어하기 코드", datetime.datetime.now().isoformat(timespec="minutes")), OUT)
     except Exception as e:  # 읽기 실패해도 새 코드는 꼭 받아야 한다
-        print(f"세이브를 읽지 못함 ({e}). 새 코드는 계속 받습니다.")
+        print(f"세이브를 읽지 못함 ({e}). 새 코드 받기는 이어서 시도합니다.")
 
     try:
         code, pin = reupload(raw, password)
